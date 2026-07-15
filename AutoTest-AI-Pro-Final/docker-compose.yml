@@ -1,0 +1,74 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: autotest-db
+    environment:
+      POSTGRES_USER: autotest
+      POSTGRES_PASSWORD: autotest123
+      POSTGRES_DB: autotest_ai
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - autotest-network
+
+  backend:
+    build: ./backend
+    container_name: autotest-backend
+    environment:
+      DB_HOST: postgres
+      DB_USER: autotest
+      DB_PASSWORD: autotest123
+      DB_NAME: autotest_ai
+      PORT: 5000
+      JWT_SECRET: autotest_super_secret_key_2024
+    ports:
+      - "5000:5000"
+    depends_on:
+      - postgres
+    networks:
+      - autotest-network
+    volumes:
+      - ./reports:/app/reports
+
+  frontend:
+    build: ./frontend
+    container_name: autotest-frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    networks:
+      - autotest-network
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: autotest-grafana
+    ports:
+      - "3001:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - ./monitoring/grafana:/etc/grafana/provisioning
+    networks:
+      - autotest-network
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: autotest-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+    networks:
+      - autotest-network
+
+volumes:
+  postgres_data:
+
+networks:
+  autotest-network:
+    driver: bridge
