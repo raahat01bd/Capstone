@@ -1,5 +1,12 @@
 import React, { useState } from 'react';
 import axios from 'axios';
+import './styles/global.css';
+
+// Import Pages
+import Dashboard from './pages/Dashboard';
+import TestCases from './pages/TestCases';
+import AIStudio from './pages/AIStudio';
+
 
 const API = 'http://localhost:5000/api';
 
